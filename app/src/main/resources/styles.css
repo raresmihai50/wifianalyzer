@@ -1,0 +1,73 @@
+.root {
+    -fx-base: #0f172a;
+    -fx-background: #0f172a;
+    -fx-control-inner-background: #1e293b;
+    -fx-text-fill: #e2e8f0;
+    -fx-font-family: "Segoe UI", sans-serif;
+    -fx-font-size: 13px;
+}
+
+.tab-pane .tab-header-area .tab-header-background {
+    -fx-background-color: #020617;
+}
+
+.tab-pane .tab {
+    -fx-background-color: #1e293b;
+    -fx-padding: 6 14 6 14;
+}
+
+.tab-pane .tab:selected {
+    -fx-background-color: #2563eb;
+}
+
+.tab-pane .tab .tab-label {
+    -fx-text-fill: #e2e8f0;
+    -fx-font-weight: bold;
+}
+
+.button {
+    -fx-background-color: #2563eb;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 6 14 6 14;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #3b82f6;
+}
+
+.table-view {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155;
+}
+
+.table-view .column-header {
+    -fx-background-color: #0f172a;
+    -fx-border-color: #334155;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #162032;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #1d4ed8;
+}
+
+.chart-plot-background {
+    -fx-background-color: #0b1120;
+}
+
+.chart-vertical-grid-lines, .chart-horizontal-grid-lines {
+    -fx-stroke: #1e293b;
+}
+
+.chart-series-area-fill {
+    -fx-opacity: 0.35;
+}
+
+.chart-series-area-line {
+    -fx-stroke-width: 2.2px;
+}
