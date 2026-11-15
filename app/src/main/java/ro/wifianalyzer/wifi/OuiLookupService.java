@@ -25,7 +25,7 @@ public class OuiLookupService {
                 return;
             }
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
-                String line = reader.readLine(); // sărim peste header
+                String line = reader.readLine(); // sare peste header
                 while ((line = reader.readLine()) != null) {
                     List<String> cols = parseCsvLine(line);
                     if (cols.size() >= 3) {
@@ -63,7 +63,7 @@ public class OuiLookupService {
             return vendor;
         }
 
-        // Verificăm bitul 1 (0x02) din primul octet -> Locally Administered MAC
+        // Verificam bitul 1 (0x02) din primul octet -> Locally Administered MAC
         try {
             int firstByte = Integer.parseInt(normalized.substring(0, 2), 16);
             if ((firstByte & 0x02) != 0) {

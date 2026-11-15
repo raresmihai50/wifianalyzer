@@ -8,23 +8,30 @@ import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import ro.wifianalyzer.ui.NetworkAuditTab;
+import ro.wifianalyzer.ui.PacketSnifferTab;
 import ro.wifianalyzer.ui.WifiAnalyzerTab;
 
 public class App extends Application {
 
     private WifiAnalyzerTab wifiAnalyzerTab;
+    private PacketSnifferTab packetSnifferTab;
+    private NetworkAuditTab networkAuditTab;
 
     @Override
     public void start(Stage primaryStage) {
         TabPane tabPane = new TabPane();
 
-        //Tab wifiTab = createPlaceholderTab("1. WiFi Analyzer", "Modulul 1: Scanare rețele Wi-Fi & Grafic 13 canale");
+        // Tab wifiTab = createPlaceholderTab("1. WiFi Analyzer", "Modulul 1: Scanare
+        // rețele Wi-Fi & Grafic 13 canale");
         wifiAnalyzerTab = new WifiAnalyzerTab();
         Tab wifiTab = wifiAnalyzerTab.buildTab();
 
-        Tab snifferTab = createPlaceholderTab("2. Packet Sniffer", "Modulul 2: Captură raw byte[] & Parsare manuală L2/IPv4/TCP/HTTP");
-        Tab auditTab = createPlaceholderTab("3. Network Audit", "Modulul 3: Conexiuni active, PID -> Proces, GeoIP & Trafic bps");
+        packetSnifferTab = new PacketSnifferTab();
+        Tab snifferTab = packetSnifferTab.buildTab();
 
+        networkAuditTab = new NetworkAuditTab();
+        Tab auditTab = networkAuditTab.buildTab();
         tabPane.getTabs().addAll(wifiTab, snifferTab, auditTab);
 
         Scene scene = new Scene(tabPane, 1100, 700);
@@ -47,7 +54,9 @@ public class App extends Application {
 
     @Override
     public void stop() {
-    wifiAnalyzerTab.shutdown();
+        wifiAnalyzerTab.shutdown();
+        packetSnifferTab.shutdown();
+        networkAuditTab.shutdown();
     }
 
     public static void main(String[] args) {
