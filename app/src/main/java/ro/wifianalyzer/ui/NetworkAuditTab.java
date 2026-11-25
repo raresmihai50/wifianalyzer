@@ -12,7 +12,6 @@ import javafx.geometry.Pos;
 import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
-import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.SplitPane;
@@ -44,8 +43,6 @@ public class NetworkAuditTab {
     private final TrafficMeterService trafficMeter = new TrafficMeterService();
     private final ObservableList<ActiveConnection> connectionsData = FXCollections.observableArrayList();
 
-    private final CheckBox hideLocalCheck = new CheckBox("Ascunde conexiuni locale (127.0.0.1)");
-    private final CheckBox onlyActiveCheck = new CheckBox("Doar cu trafic (> 0 bps)");
     private final Label statusLabel = new Label("Inițializare...");
     private final Label totalRateLabel = new Label("Trafic total: 0 bps");
 
@@ -61,14 +58,12 @@ public class NetworkAuditTab {
         Tab tab = new Tab("3. Network Audit");
         tab.setClosable(false);
 
-        hideLocalCheck.setSelected(true);
-        onlyActiveCheck.setSelected(false);
         totalRateLabel.setStyle("-fx-text-fill: #38bdf8; -fx-font-weight: bold;");
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        HBox toolbar = new HBox(14, hideLocalCheck, onlyActiveCheck, statusLabel, spacer, totalRateLabel);
+        HBox toolbar = new HBox(14, statusLabel, spacer, totalRateLabel);
         toolbar.setAlignment(Pos.CENTER_LEFT);
         toolbar.setPadding(new Insets(10, 14, 10, 14));
 
@@ -201,23 +196,14 @@ public class NetworkAuditTab {
             List<FlowSnapshot> liveFlows = trafficMeter.snapshotAndResetBps(totalBpsHolder);
             List<ActiveConnection> merged = connectionService.getActiveConnections(liveFlows);
 
-            boolean hideLocal = hideLocalCheck.isSelected();
-            boolean onlyActive = onlyActiveCheck.isSelected();
-
             List<ActiveConnection> filtered = new ArrayList<>();
             for (ActiveConnection c : merged) {
-                if (hideLocal && (c.dstIp().equals("127.0.0.1") || c.dstIp().equals("::1"))) {
-                    continue;
-                }
-                if (onlyActive && c.bps() <= 0.0) {
+                if (c.dstIp().equals("127.0.0.1") || c.dstIp().equals("::1")) {
                     continue;
                 }
                 filtered.add(c);
             }
-
-            // sortam descrescator dupa rata de trafic ca fluxurile active sa fie mereu primele
             filtered.sort(Comparator.comparingDouble(ActiveConnection::bps).reversed());
-
             double trackedBps = 0.0;
             String trackedLabel = null;
             if (trackedFourTuple != null) {
@@ -270,8 +256,10 @@ public class NetworkAuditTab {
     }
 
     private String formatBps(double bps) {
-        if (bps >= 1_000_000) return String.format("%.2f Mbps", bps / 1_000_000.0);
-        if (bps >= 1_000) return String.format("%.1f kbps", bps / 1_000.0);
+        if (bps >= 1_000_000)
+            return String.format("%.2f Mbps", bps / 1_000_000.0);
+        if (bps >= 1_000)
+            return String.format("%.1f kbps", bps / 1_000.0);
         return String.format("%.0f bps", bps);
     }
 

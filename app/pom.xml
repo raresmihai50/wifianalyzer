@@ -20,7 +20,6 @@
 
     <javafx.version>21.0.5</javafx.version>
     <pcap4j.version>1.8.2</pcap4j.version>
-    <jna.version>5.14.0</jna.version>
     <slf4j.version>1.7.36</slf4j.version>
   </properties>
 
@@ -37,18 +36,6 @@
       <groupId>org.pcap4j</groupId>
       <artifactId>pcap4j-core</artifactId>
       <version>${pcap4j.version}</version>
-    </dependency>
-
-    <!-- JNA pentru Windows Native APIs (Wi-Fi & IP Helper) -->
-    <dependency>
-      <groupId>net.java.dev.jna</groupId>
-      <artifactId>jna</artifactId>
-      <version>${jna.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>net.java.dev.jna</groupId>
-      <artifactId>jna-platform</artifactId>
-      <version>${jna.version}</version>
     </dependency>
 
     <!-- Logging binding pentru Pcap4J -->

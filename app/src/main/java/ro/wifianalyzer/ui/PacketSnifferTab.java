@@ -15,7 +15,6 @@ import javafx.scene.control.SplitPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
@@ -45,7 +44,6 @@ public class PacketSnifferTab {
     private final Label statusLabel = new Label("Oprit");
 
     private final TreeView<String> detailsTree = new TreeView<>();
-    private final TextArea hexDumpArea = new TextArea();
 
     public Tab buildTab() {
         Tab tab = new Tab("2. Packet Sniffer");
@@ -67,13 +65,7 @@ public class PacketSnifferTab {
             }
         });
 
-        hexDumpArea.setEditable(false);
-        hexDumpArea.setStyle("-fx-font-family: 'Consolas', monospace; -fx-font-size: 12px;");
-
-        SplitPane bottomInspector = new SplitPane(detailsTree, hexDumpArea);
-        bottomInspector.setDividerPositions(0.5);
-
-        SplitPane mainSplit = new SplitPane(table, bottomInspector);
+        SplitPane mainSplit = new SplitPane(table, detailsTree);
         mainSplit.setOrientation(Orientation.VERTICAL);
         mainSplit.setDividerPositions(0.52);
 
@@ -119,7 +111,6 @@ public class PacketSnifferTab {
         clearBtn.setOnAction(e -> {
             packetsData.clear();
             detailsTree.setRoot(null);
-            hexDumpArea.clear();
             statusLabel.setText("Curățat");
         });
         return clearBtn;
@@ -198,7 +189,8 @@ public class PacketSnifferTab {
 
         if (pkt.ethernet() != null) {
             EthernetHeader eth = pkt.ethernet();
-            TreeItem<String> l2 = new TreeItem<>("Data Link (L2 - " + eth.mode() + ") | " + eth.srcMac() + " -> " + eth.dstMac());
+            TreeItem<String> l2 = new TreeItem<>(
+                    "Data Link (L2 - " + eth.mode() + ") | " + eth.srcMac() + " -> " + eth.dstMac());
             l2.getChildren().addAll(
                     new TreeItem<>("Mod Captură: " + eth.mode() + " (" + eth.headerLength() + " B)"),
                     new TreeItem<>("MAC Destinație: " + eth.dstMac()),
@@ -241,7 +233,8 @@ public class PacketSnifferTab {
                     new TreeItem<>("Destination Port: " + tcp.dstPort()),
                     new TreeItem<>("Sequence Number: " + tcp.sequenceNumber()),
                     new TreeItem<>("Ack Number: " + tcp.ackNumber()),
-                    new TreeItem<>("Data Offset: " + tcp.dataOffset() + " (" + tcp.headerLengthBytes() + " B) | Reserved: " + tcp.reserved()),
+                    new TreeItem<>("Data Offset: " + tcp.dataOffset() + " (" + tcp.headerLengthBytes()
+                            + " B) | Reserved: " + tcp.reserved()),
                     new TreeItem<>("Flags: " + tcp.flagsText() + " (0x" + String.format("%02X", tcp.flags()) + ")"),
                     new TreeItem<>("Window Size: " + tcp.windowSize()),
                     new TreeItem<>("Checksum: 0x" + String.format("%04X", tcp.checksum())),
@@ -258,28 +251,6 @@ public class PacketSnifferTab {
         }
 
         detailsTree.setRoot(root);
-        hexDumpArea.setText(formatHexAscii(pkt.rawData()));
-    }
-
-    private String formatHexAscii(byte[] data) {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < data.length; i += 16) {
-            sb.append(String.format("%04X  ", i));
-            StringBuilder ascii = new StringBuilder();
-            for (int j = 0; j < 16; j++) {
-                if (i + j < data.length) {
-                    int b = data[i + j] & 0xFF;
-                    sb.append(String.format("%02X ", b));
-                    ascii.append(b >= 32 && b < 127 ? (char) b : '.');
-                } else {
-                    sb.append("   ");
-                }
-                if (j == 7)
-                    sb.append(" ");
-            }
-            sb.append(" |").append(ascii).append("|\n");
-        }
-        return sb.toString();
     }
 
     private String resolveSrc(ParsedPacket pkt) {
