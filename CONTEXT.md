@@ -24,7 +24,7 @@ Dezvoltăm aplicația pe Windows în modul "Managed", implementând obligatoriu 
 - [x] Grafic de congestie pe cele **13 canale Wi-Fi** (`AreaChart`).
 
 ### Modulul 2 - Network Packet Sniffer (Parsare 100% Manuală din `byte[]`)
-- [x] Operează în modul **Managed** (`DLT_EN10MB`: MAC Dst, MAC Src, EtherType) și **Monitor** (`DLT_IEEE802_11_RADIO` / `DLT_IEEE802_11`: Radiotap length Little-Endian, IEEE 802.11 Frame Control, `ToDS`/`FromDS`, MAC Src/Dst, LLC/SNAP).
+- [x] Operează în modul **Managed** (`DLT_EN10MB`: MAC Dst, MAC Src, EtherType) pe Windows (înlocuind Monitor mode prin implementarea Modulului 3, conform Observației 3).
 - [x] **IPv4 Header:** Version, IHL, TOS, Total Length, ID, Flags, Fragment Offset, TTL, Protocol, Checksum, Source IP, Destination IP.
 - [x] **TCP Header:** Source Port, Destination Port, Sequence Number, Ack Number, Data Offset, Reserved, Flags (`URG, ACK, PSH, RST, SYN, FIN`), Window Size, Checksum, Urgent Pointer.
 - [x] **HTTP Payload:** Decodare în text **ASCII** pentru pachetele HTTP (port `80`).

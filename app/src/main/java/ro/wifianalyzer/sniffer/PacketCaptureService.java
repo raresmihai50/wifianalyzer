@@ -58,14 +58,13 @@ public class PacketCaptureService {
                     handle.setFilter(bpfFilter.trim(), BpfProgram.BpfCompileMode.OPTIMIZE);
                 }
 
-                int dlt = handle.getDlt() != null ? handle.getDlt().value() : ManualPacketParser.DLT_EN10MB;
                 while (running) {
                     byte[] raw = handle.getNextRawPacket();
                     if (raw == null) {
                         continue;
                     }
                     long num = packetCounter.incrementAndGet();
-                    ParsedPacket parsed = parser.parsePacket(num, raw, dlt);
+                    ParsedPacket parsed = parser.parsePacket(num, raw);
                     onPacket.accept(parsed);
                 }
             } catch (Exception e) {

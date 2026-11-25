@@ -189,19 +189,11 @@ public class PacketSnifferTab {
 
         if (pkt.ethernet() != null) {
             EthernetHeader eth = pkt.ethernet();
-            TreeItem<String> l2 = new TreeItem<>(
-                    "Data Link (L2 - " + eth.mode() + ") | " + eth.srcMac() + " -> " + eth.dstMac());
+            TreeItem<String> l2 = new TreeItem<>("Ethernet II (L2) | " + eth.srcMac() + " -> " + eth.dstMac());
             l2.getChildren().addAll(
-                    new TreeItem<>("Mod Captură: " + eth.mode() + " (" + eth.headerLength() + " B)"),
                     new TreeItem<>("MAC Destinație: " + eth.dstMac()),
                     new TreeItem<>("MAC Sursă: " + eth.srcMac()),
                     new TreeItem<>("EtherType: " + eth.etherTypeName()));
-            if (eth.isMonitorMode()) {
-                l2.getChildren().addAll(
-                        new TreeItem<>("BSSID (802.11): " + eth.bssid()),
-                        new TreeItem<>("Radiotap Header Length: " + eth.radiotapLength() + " B"),
-                        new TreeItem<>("Flags 802.11: ToDS=" + eth.toDs() + ", FromDS=" + eth.fromDs()));
-            }
             l2.setExpanded(true);
             root.getChildren().add(l2);
         }
