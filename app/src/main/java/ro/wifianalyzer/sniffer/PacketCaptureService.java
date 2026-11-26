@@ -8,6 +8,8 @@ import org.pcap4j.core.PcapNetworkInterface.PromiscuousMode;
 import org.pcap4j.core.Pcaps;
 import ro.wifianalyzer.model.ParsedPacket;
 
+import java.net.DatagramSocket;
+import java.net.InetAddress;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
@@ -21,6 +23,7 @@ public class PacketCaptureService {
     private volatile boolean running = false;
     private PcapHandle activeHandle;
 
+    // listeaza toate interfetele de retea detectate de npcap
     public List<PcapNetworkInterface> listInterfaces() {
         try {
             List<PcapNetworkInterface> devs = Pcaps.findAllDevs();
@@ -30,7 +33,20 @@ public class PacketCaptureService {
         }
     }
 
+    // alege automat placa wi-fi/ethernet activa spre internet (evita adaptoarele virtuale virtualbox/wsl)
     public PcapNetworkInterface findDefaultInterface(List<PcapNetworkInterface> devs) {
+        String activeIp = detectActiveOutboundIp();
+        if (activeIp != null) {
+            for (PcapNetworkInterface nif : devs) {
+                boolean matchesActiveIp = nif.getAddresses().stream()
+                        .anyMatch(a -> a.getAddress() != null
+                                && activeIp.equals(a.getAddress().getHostAddress()));
+                if (matchesActiveIp) {
+                    return nif;
+                }
+            }
+        }
+
         for (PcapNetworkInterface nif : devs) {
             boolean hasRoutableIp = nif.getAddresses().stream()
                     .anyMatch(a -> a.getAddress() != null
@@ -43,6 +59,20 @@ public class PacketCaptureService {
         return devs.isEmpty() ? null : devs.get(0);
     }
 
+    // intreaba tabela de rutare a os-ului ce ip local este folosit spre internet (fara sa trimita pachete)
+    private String detectActiveOutboundIp() {
+        try (DatagramSocket socket = new DatagramSocket()) {
+            socket.connect(InetAddress.getByName("8.8.8.8"), 53);
+            InetAddress local = socket.getLocalAddress();
+            if (local != null && !local.isAnyLocalAddress() && !local.isLoopbackAddress()) {
+                return local.getHostAddress();
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
+    }
+
+    // porneste captura raw byte[] pe un virtual thread; folosim pcap4j strict pentru getnextrawpacket()
     public void startCapture(PcapNetworkInterface nif, String bpfFilter,
                              Consumer<ParsedPacket> onPacket, Consumer<String> onError) {
         if (running || nif == null) {

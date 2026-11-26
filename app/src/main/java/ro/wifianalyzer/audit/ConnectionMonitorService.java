@@ -25,6 +25,7 @@ public class ConnectionMonitorService {
         return getActiveConnections(Collections.emptyList());
     }
 
+    // ruleaza netstat -ano pentru conexiunile active cu pid si le combina cu fluxurile live din pcap4j
     public List<ActiveConnection> getActiveConnections(List<FlowSnapshot> liveFlows)
             throws IOException, InterruptedException {
         ProcessBuilder pb = new ProcessBuilder("netstat", "-ano");
@@ -44,6 +45,8 @@ public class ConnectionMonitorService {
         return parseAndMerge(lines, liveFlows);
     }
 
+    // combina lista de socket-uri din netstat (care au pid) cu fluxurile live din pcap4j (care au bps real)
+    // pentru udp windows raporteaza *:* in netstat, asa ca potrivim dupa portul local -> pid
     private List<ActiveConnection> parseAndMerge(List<String> lines, List<FlowSnapshot> liveFlows) {
         List<ActiveConnection> results = new ArrayList<>();
         Map<Integer, Long> udpPortToPid = new HashMap<>();
@@ -150,6 +153,7 @@ public class ConnectionMonitorService {
         return results;
     }
 
+    // mapeaza pid-ul la numele executabilului (ex: chrome.exe) folosind java processhandle api
     private String resolveProcessName(long pid) {
         if (pid <= 0) return "System Idle";
         if (pid == 4) return "System";

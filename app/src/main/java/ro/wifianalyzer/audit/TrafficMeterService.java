@@ -64,6 +64,7 @@ public class TrafficMeterService {
     private PcapHandle activeHandle;
     private long lastSampleNanos = System.nanoTime();
 
+    // porneste captura usoara in fundal (ipv4 + ipv6) pentru a numara octetii pe fiecare conexiune
     public void start() {
         if (running) {
             return;
@@ -102,6 +103,7 @@ public class TrafficMeterService {
                     }
 
                     if (eth.etherType() == 0x0800) {
+                        // ramura ipv4: lungimea headerului variaza (ihl * 4), de obicei 20 octeti
                         Ipv4Header ip = parser.parseIpv4(raw, ManualPacketParser.ETHERNET_HEADER_LEN);
                         if (ip == null) {
                             continue;
@@ -115,7 +117,8 @@ public class TrafficMeterService {
                             recordL4Packet(raw, l4Offset, proto, ip.srcIp(), ip.dstIp(), packetBytes);
                         }
                     } else if (eth.etherType() == 0x86DD && raw.length >= 58) {
-                        // headerul ipv6 are 40 octeti (offset 14..53)
+                        // ramura ipv6: headerul are mereu fix 40 octeti (offset 14..53), deci l4 incepe la 54
+                        // necesar pe windows deoarece youtube/google folosesc ipv6 + quic/udp pe port 443
                         ByteBuffer buf = ByteBuffer.wrap(raw);
                         int payloadLen = buf.getShort(14 + 4) & 0xFFFF;
                         int nextHeader = buf.get(14 + 6) & 0xFF;
@@ -138,6 +141,7 @@ public class TrafficMeterService {
         });
     }
 
+    // extrage porturile sursa/destinatie (primii 4 octeti ai headerului l4) si aduna octetii in flowentry
     private void recordL4Packet(byte[] raw, int l4Offset, String proto, String srcIp, String dstIp, int packetBytes) {
         if (raw.length < l4Offset + 4) {
             return;
@@ -162,6 +166,7 @@ public class TrafficMeterService {
         entry.lastActiveMs = System.currentTimeMillis();
     }
 
+    // calculeaza rata in bps (octeti * 8 / secunde) de la ultima citire si reseteaza contoarele
     public List<FlowSnapshot> snapshotAndResetBps(double[] outTotalBps) {
         long nowNanos = System.nanoTime();
         double elapsedSec = Math.max(0.1, (nowNanos - lastSampleNanos) / 1_000_000_000.0);

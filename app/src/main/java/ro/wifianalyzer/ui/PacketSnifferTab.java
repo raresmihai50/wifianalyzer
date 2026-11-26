@@ -182,6 +182,7 @@ public class PacketSnifferTab {
         statusLabel.setText("Oprit (" + packetsData.size() + " pachete in tabel)");
     }
 
+    // afiseaza in treeview toate campurile parstate manual din ethernet, ipv4, tcp si http ascii
     private void showPacketDetails(ParsedPacket pkt) {
         TreeItem<String> root = new TreeItem<>(
                 "Pachet #" + pkt.number() + " (" + pkt.rawLength() + " bytes, " + pkt.timestamp() + ")");

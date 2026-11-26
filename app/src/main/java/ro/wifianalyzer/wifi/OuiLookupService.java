@@ -18,6 +18,7 @@ public class OuiLookupService {
         loadOuiDatabase();
     }
 
+    // incarca baza de date ieee oui.csv o singura data la pornire intr-un hashmap pentru cautare o(1)
     private void loadOuiDatabase() {
         try (InputStream is = getClass().getResourceAsStream("/oui.csv")) {
             if (is == null) {
@@ -42,6 +43,7 @@ public class OuiLookupService {
         }
     }
 
+    // extrage primii 3 octeti (6 hex) din mac si returneaza producatorul sau virtual/local mac
     public String lookup(String macAddress) {
         if (macAddress == null || macAddress.isBlank()) {
             return "Unknown";
@@ -75,6 +77,7 @@ public class OuiLookupService {
         return "Unknown";
     }
 
+    // parseaza manual o linie csv tinand cont de ghilimele ca sa nu taie la virgulele din numele firmelor
     private List<String> parseCsvLine(String line) {
         List<String> fields = new ArrayList<>();
         StringBuilder current = new StringBuilder();

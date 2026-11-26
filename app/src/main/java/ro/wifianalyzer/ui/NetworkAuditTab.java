@@ -190,6 +190,7 @@ public class NetworkAuditTab {
         scheduler.scheduleAtFixedRate(this::refreshOnce, 1, 1, TimeUnit.SECONDS);
     }
 
+    // la fiecare secunda preia rata bps din trafficmeter, conexiunile din netstat si actualizeaza tabelul + linechart
     private void refreshOnce() {
         try {
             double[] totalBpsHolder = new double[1];
@@ -204,6 +205,7 @@ public class NetworkAuditTab {
                 filtered.add(c);
             }
             filtered.sort(Comparator.comparingDouble(ActiveConnection::bps).reversed());
+            // afisam in grafic conexiunea selectata din tabel, sau automat pe cea cu cel mai mare trafic
             double trackedBps = 0.0;
             String trackedLabel = null;
             if (trackedFourTuple != null) {

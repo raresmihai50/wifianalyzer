@@ -18,12 +18,11 @@ public class App extends Application {
     private PacketSnifferTab packetSnifferTab;
     private NetworkAuditTab networkAuditTab;
 
+    // punctul de intrare javafx: construieste fereastra cu cele 3 tab-uri si aplica tema styles.css
     @Override
     public void start(Stage primaryStage) {
         TabPane tabPane = new TabPane();
 
-        // Tab wifiTab = createPlaceholderTab("1. WiFi Analyzer", "Modulul 1: Scanare
-        // retele Wi-Fi & Grafic 13 canale");
         wifiAnalyzerTab = new WifiAnalyzerTab();
         Tab wifiTab = wifiAnalyzerTab.buildTab();
 
@@ -41,17 +40,7 @@ public class App extends Application {
         primaryStage.show();
     }
 
-    private Tab createPlaceholderTab(String title, String description) {
-        Tab tab = new Tab(title);
-        tab.setClosable(false);
-
-        VBox box = new VBox(10, new Label(description));
-        box.setAlignment(Pos.CENTER);
-        tab.setContent(box);
-
-        return tab;
-    }
-
+    // opreste curat toate thread-urile de fundal si handle-urile pcap4j la inchiderea ferestrei
     @Override
     public void stop() {
         wifiAnalyzerTab.shutdown();

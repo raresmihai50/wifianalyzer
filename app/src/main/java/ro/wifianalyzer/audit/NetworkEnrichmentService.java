@@ -72,7 +72,9 @@ public class NetworkEnrichmentService {
         return "...";
     }
 
+    // porneste asincron pe virtual thread interogarile de reverse dns si geoip (ip-api.com) cu cache local
     private void triggerAsyncLookup(String ip) {
+        // pendingips evita sa lansam 10 cereri simultane pentru acelasi ip pana se umple cache-ul
         if (!pendingIps.add(ip)) {
             return;
         }

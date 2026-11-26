@@ -181,6 +181,7 @@ public class WifiAnalyzerTab {
         });
     }
 
+    // redeseneaza graficul areachart pentru cele 13 canale (cu curba cosinus pe fiecare retea 2.4 ghz)
     private void updateChart(List<WifiNetwork> networks) {
         channelChart.getData().clear();
         double halfWidth = 2.0;
@@ -194,6 +195,7 @@ public class WifiAnalyzerTab {
             XYChart.Series<Number, Number> series = new XYChart.Series<>();
             series.setName(net.ssid() + " (Ch " + ch + ", " + net.signalDbm() + " dBm)");
 
+            // generam 17 puncte pe o curba cosinus intre ch-2 si ch+2 ca sa arate suprapunerea canalelor
             double height = Math.max(2, Math.min(70, net.signalDbm() + 100));
             int steps = 16;
 

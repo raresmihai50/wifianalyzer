@@ -13,6 +13,7 @@ public class WifiScannerService {
 
     private final OuiLookupService ouiLookupService = new OuiLookupService();
 
+    // ruleaza comanda windows netsh pentru a interoga retelele wi-fi vizibile si bssid-urile lor
     public List<WifiNetwork> scanNetworks() throws IOException, InterruptedException {
         ProcessBuilder pb = new ProcessBuilder("netsh", "wlan", "show", "networks", "mode=bssid");
         pb.redirectErrorStream(true);
@@ -31,6 +32,8 @@ public class WifiScannerService {
         return parseNetshOutput(lines);
     }
 
+    // parseaza structura ierarhica din netsh: un ssid poate avea mai multe bssid-uri (2.4 ghz si 5 ghz)
+    // accepta atat cheile in engleza cat si pe cele in romana in functie de limba windows-ului
     private List<WifiNetwork> parseNetshOutput(List<String> lines) {
         List<WifiNetwork> results = new ArrayList<>();
 
@@ -93,6 +96,7 @@ public class WifiScannerService {
         return results;
     }
 
+    // construieste un record wifinetwork cu conversiile % -> dbm, canal -> mhz si oui lookup
     private WifiNetwork buildNetwork(String ssid, String bssid, int signalPercent,
                                      int channel, String auth, String encryption) {
         int signalDbm = (signalPercent / 2) - 100;
@@ -102,7 +106,7 @@ public class WifiScannerService {
         return new WifiNetwork(
                 ssid,
                 bssid,
-                ouiLookupService.lookup(bssid), // il vom completa in pasul urmator cu OUI Lookup
+                ouiLookupService.lookup(bssid),
                 signalDbm,
                 signalPercent,
                 channel,

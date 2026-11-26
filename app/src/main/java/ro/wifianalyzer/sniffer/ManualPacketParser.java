@@ -16,6 +16,7 @@ public class ManualPacketParser {
 
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm:ss.SSS");
 
+    // parseaza manual headerul ethernet ii (primii 14 octeti: 6 dst, 6 src, 2 ethertype)
     public EthernetHeader parseEthernet(byte[] raw) {
         if (raw == null || raw.length < ETHERNET_HEADER_LEN) {
             return null;
@@ -28,12 +29,15 @@ public class ManualPacketParser {
         return new EthernetHeader(dstMac, srcMac, etherType);
     }
 
+    // parseaza manual headerul ipv4 (minim 20 octeti) pornind de la offset-ul 14
     public Ipv4Header parseIpv4(byte[] raw, int offset) {
         if (raw == null || raw.length < offset + 20) {
             return null;
         }
+        // bytebuffer citeste implicit in big-endian (ordinea din retea)
         ByteBuffer buf = ByteBuffer.wrap(raw);
 
+        // primul octet contine version (4 biti sus) si ihl (4 biti jos, in cuvinte de 4 octeti)
         int verIhl = buf.get(offset) & 0xFF;
         int version = (verIhl >> 4) & 0x0F;
         int ihl = verIhl & 0x0F;
@@ -43,14 +47,17 @@ public class ManualPacketParser {
         }
 
         int tos = buf.get(offset + 1) & 0xFF;
+        // & 0xffff converteste short cu semn in uint16 (0..65535)
         int totalLength = buf.getShort(offset + 2) & 0xFFFF;
         int identification = buf.getShort(offset + 4) & 0xFFFF;
 
+        // octetii 6-7: primii 3 biti sunt flags (ex: 2 = don't fragment), ultimii 13 biti sunt fragment offset
         int flagsAndFrag = buf.getShort(offset + 6) & 0xFFFF;
         int flags = (flagsAndFrag >> 13) & 0x07;
         int fragmentOffset = flagsAndFrag & 0x1FFF;
 
         int ttl = buf.get(offset + 8) & 0xFF;
+        // octetul 9 indica protocolul l4 (1 = icmp, 6 = tcp, 17 = udp)
         int protocol = buf.get(offset + 9) & 0xFF;
         int checksum = buf.getShort(offset + 10) & 0xFFFF;
 
@@ -63,6 +70,7 @@ public class ManualPacketParser {
         );
     }
 
+    // parseaza manual headerul tcp (minim 20 octeti) de dupa headerul ipv4
     public TcpHeader parseTcp(byte[] raw, int offset) {
         if (raw == null || raw.length < offset + 20) {
             return null;
@@ -76,6 +84,7 @@ public class ManualPacketParser {
         long seqNum = buf.getInt(offset + 4) & 0xFFFFFFFFL;
         long ackNum = buf.getInt(offset + 8) & 0xFFFFFFFFL;
 
+        // octetul 12: primii 4 biti = data offset (lungimea headerului tcp in cuvinte de 4 octeti), ultimii 4 biti = reserved
         int byte12 = buf.get(offset + 12) & 0xFF;
         int dataOffset = (byte12 >> 4) & 0x0F;
         int reserved = byte12 & 0x0F;
@@ -84,6 +93,7 @@ public class ManualPacketParser {
             return null;
         }
 
+        // octetul 13: bitmask cu cele 6 flag-uri tcp (urg, ack, psh, rst, syn, fin)
         int flags = buf.get(offset + 13) & 0xFF;
         int windowSize = buf.getShort(offset + 14) & 0xFFFF;
         int checksum = buf.getShort(offset + 16) & 0xFFFF;
@@ -95,6 +105,7 @@ public class ManualPacketParser {
         );
     }
 
+    // extrage payload-ul http in text ascii daca portul sursa sau destinatie este 80
     public String extractHttpPayload(byte[] raw, Ipv4Header ipv4, TcpHeader tcp, int tcpOffset) {
         if (ipv4 == null || tcp == null) {
             return null;
@@ -103,6 +114,7 @@ public class ManualPacketParser {
             return null;
         }
 
+        // folosim ipv4.totalLength() in loc de raw.length ca sa ignoram eventualul padding ethernet la pachetele mici
         int payloadOffset = tcpOffset + tcp.headerLengthBytes();
         int ipPacketEnd = Math.min(raw.length, ETHERNET_HEADER_LEN + ipv4.totalLength());
         int payloadLen = ipPacketEnd - payloadOffset;
@@ -113,6 +125,7 @@ public class ManualPacketParser {
         return new String(raw, payloadOffset, payloadLen, StandardCharsets.US_ASCII);
     }
 
+    // orchestreaza parsarea pe straturi: l2 (ethernet) -> l3 (ipv4) -> l4 (tcp) -> l7 (http ascii)
     public ParsedPacket parsePacket(long number, byte[] raw) {
         EthernetHeader eth = parseEthernet(raw);
         Ipv4Header ipv4 = null;
