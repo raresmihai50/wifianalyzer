@@ -43,7 +43,7 @@ public class NetworkAuditTab {
     private final TrafficMeterService trafficMeter = new TrafficMeterService();
     private final ObservableList<ActiveConnection> connectionsData = FXCollections.observableArrayList();
 
-    private final Label statusLabel = new Label("Inițializare...");
+    private final Label statusLabel = new Label("Initializare...");
     private final Label totalRateLabel = new Label("Trafic total: 0 bps");
 
     private TableView<ActiveConnection> table;
@@ -104,7 +104,7 @@ public class NetworkAuditTab {
         tupleCol.setMinWidth(260);
         tupleCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().fourTuple()));
 
-        TableColumn<ActiveConnection, String> procCol = new TableColumn<>("Aplicație");
+        TableColumn<ActiveConnection, String> procCol = new TableColumn<>("Aplicatie");
         procCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(
                 c.getValue().processName() + " (" + c.getValue().pid() + ")"));
 
@@ -115,10 +115,10 @@ public class NetworkAuditTab {
         TableColumn<ActiveConnection, String> rdnsCol = new TableColumn<>("Reverse DNS");
         rdnsCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().reverseDns()));
 
-        TableColumn<ActiveConnection, String> geoCol = new TableColumn<>("Geolocație");
+        TableColumn<ActiveConnection, String> geoCol = new TableColumn<>("Geolocatie");
         geoCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().geoLocation()));
 
-        TableColumn<ActiveConnection, Double> bpsCol = new TableColumn<>("Rată Trafic (Grafic + bps)");
+        TableColumn<ActiveConnection, Double> bpsCol = new TableColumn<>("Rata Trafic (Grafic + bps)");
         bpsCol.setMinWidth(180);
         bpsCol.setSortType(TableColumn.SortType.DESCENDING);
         bpsCol.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().bps()));
@@ -170,12 +170,12 @@ public class NetworkAuditTab {
         yAxis.setAutoRanging(true);
 
         LineChart<Number, Number> chart = new LineChart<>(xAxis, yAxis);
-        chart.setTitle("Rată de trafic în timp real (kbps)");
+        chart.setTitle("Rata de trafic in timp real (kbps)");
         chart.setCreateSymbols(false);
         chart.setAnimated(false);
 
-        totalSeries.setName("Trafic Total Interfață (kbps)");
-        selectedSeries.setName("Top / Conexiune Selectată (kbps)");
+        totalSeries.setName("Trafic Total Interfata (kbps)");
+        selectedSeries.setName("Top / Conexiune Selectata (kbps)");
         chart.getData().addAll(totalSeries, selectedSeries);
         return chart;
     }
@@ -228,7 +228,7 @@ public class NetworkAuditTab {
             Platform.runLater(() -> {
                 connectionsData.setAll(filtered);
                 table.sort();
-                statusLabel.setText("Conexiuni afișate: " + filtered.size());
+                statusLabel.setText("Conexiuni afisate: " + filtered.size());
                 totalRateLabel.setText("Trafic total: " + formatBps(totalBps));
 
                 if (finalTrackedLabel != null) {

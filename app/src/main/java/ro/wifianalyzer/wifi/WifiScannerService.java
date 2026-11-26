@@ -57,7 +57,7 @@ public class WifiScannerService {
             String value = line.substring(colonIdx + 1).trim();
 
             if (key.startsWith("SSID ")) {
-                // Dacă aveam un BSSID anterior neînchis, îl salvăm
+                // Daca aveam un BSSID anterior neinchis, il salvam
                 if (currentBssid != null) {
                     results.add(buildNetwork(currentSsid, currentBssid, currentSignalPercent,
                             currentChannel, currentAuth, currentEncryption));
@@ -102,7 +102,7 @@ public class WifiScannerService {
         return new WifiNetwork(
                 ssid,
                 bssid,
-                ouiLookupService.lookup(bssid), // îl vom completa în pasul următor cu OUI Lookup
+                ouiLookupService.lookup(bssid), // il vom completa in pasul urmator cu OUI Lookup
                 signalDbm,
                 signalPercent,
                 channel,
@@ -130,7 +130,7 @@ public class WifiScannerService {
         }
     }
 
-    // Main temporar pentru testare rapidă în consolă
+    // Main temporar pentru testare rapida in consola
     public static void main(String[] args) throws Exception {
         WifiScannerService scanner = new WifiScannerService();
         List<WifiNetwork> networks = scanner.scanNetworks();

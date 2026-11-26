@@ -23,7 +23,7 @@ public class App extends Application {
         TabPane tabPane = new TabPane();
 
         // Tab wifiTab = createPlaceholderTab("1. WiFi Analyzer", "Modulul 1: Scanare
-        // rețele Wi-Fi & Grafic 13 canale");
+        // retele Wi-Fi & Grafic 13 canale");
         wifiAnalyzerTab = new WifiAnalyzerTab();
         Tab wifiTab = wifiAnalyzerTab.buildTab();
 

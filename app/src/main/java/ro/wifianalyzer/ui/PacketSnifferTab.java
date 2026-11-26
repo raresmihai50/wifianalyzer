@@ -52,7 +52,7 @@ public class PacketSnifferTab {
         setupToolbarControls();
 
         HBox toolbar = new HBox(10,
-                new Label("Interfață:"), interfaceCombo,
+                new Label("Interfata:"), interfaceCombo,
                 new Label("Filtru BPF:"), filterField,
                 startBtn, stopBtn, buildClearButton(), statusLabel);
         toolbar.setAlignment(Pos.CENTER_LEFT);
@@ -111,7 +111,7 @@ public class PacketSnifferTab {
         clearBtn.setOnAction(e -> {
             packetsData.clear();
             detailsTree.setRoot(null);
-            statusLabel.setText("Curățat");
+            statusLabel.setText("Curatat");
         });
         return clearBtn;
     }
@@ -128,10 +128,10 @@ public class PacketSnifferTab {
         timeCol.setMaxWidth(110);
         timeCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().timestamp()));
 
-        TableColumn<ParsedPacket, String> srcCol = new TableColumn<>("Sursă");
+        TableColumn<ParsedPacket, String> srcCol = new TableColumn<>("Sursa");
         srcCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(resolveSrc(c.getValue())));
 
-        TableColumn<ParsedPacket, String> dstCol = new TableColumn<>("Destinație");
+        TableColumn<ParsedPacket, String> dstCol = new TableColumn<>("Destinatie");
         dstCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(resolveDst(c.getValue())));
 
         TableColumn<ParsedPacket, String> protoCol = new TableColumn<>("Protocol");
@@ -152,13 +152,13 @@ public class PacketSnifferTab {
     private void startCapture() {
         PcapNetworkInterface selected = interfaceCombo.getValue();
         if (selected == null) {
-            statusLabel.setText("Selectează o interfață!");
+            statusLabel.setText("Selecteaza o interfata!");
             return;
         }
         startBtn.setDisable(true);
         stopBtn.setDisable(false);
         interfaceCombo.setDisable(true);
-        statusLabel.setText("Captură activă...");
+        statusLabel.setText("Captura activa...");
 
         captureService.startCapture(selected, filterField.getText(),
                 pkt -> Platform.runLater(() -> {
@@ -179,7 +179,7 @@ public class PacketSnifferTab {
         startBtn.setDisable(false);
         stopBtn.setDisable(true);
         interfaceCombo.setDisable(false);
-        statusLabel.setText("Oprit (" + packetsData.size() + " pachete în tabel)");
+        statusLabel.setText("Oprit (" + packetsData.size() + " pachete in tabel)");
     }
 
     private void showPacketDetails(ParsedPacket pkt) {
@@ -191,8 +191,8 @@ public class PacketSnifferTab {
             EthernetHeader eth = pkt.ethernet();
             TreeItem<String> l2 = new TreeItem<>("Ethernet II (L2) | " + eth.srcMac() + " -> " + eth.dstMac());
             l2.getChildren().addAll(
-                    new TreeItem<>("MAC Destinație: " + eth.dstMac()),
-                    new TreeItem<>("MAC Sursă: " + eth.srcMac()),
+                    new TreeItem<>("MAC Destinatie: " + eth.dstMac()),
+                    new TreeItem<>("MAC Sursa: " + eth.srcMac()),
                     new TreeItem<>("EtherType: " + eth.etherTypeName()));
             l2.setExpanded(true);
             root.getChildren().add(l2);

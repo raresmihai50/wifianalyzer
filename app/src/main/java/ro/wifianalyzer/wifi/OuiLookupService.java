@@ -21,7 +21,7 @@ public class OuiLookupService {
     private void loadOuiDatabase() {
         try (InputStream is = getClass().getResourceAsStream("/oui.csv")) {
             if (is == null) {
-                System.err.println("Atenție: /oui.csv nu a fost găsit în resources!");
+                System.err.println("Atentie: /oui.csv nu a fost gasit in resources!");
                 return;
             }
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {

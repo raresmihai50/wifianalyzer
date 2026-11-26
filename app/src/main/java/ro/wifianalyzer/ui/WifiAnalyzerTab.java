@@ -36,7 +36,7 @@ public class WifiAnalyzerTab {
 
     private final WifiScannerService scannerService = new WifiScannerService();
     private final ObservableList<WifiNetwork> networksData = FXCollections.observableArrayList();
-    private final Label statusLabel = new Label("Scanare inițială...");
+    private final Label statusLabel = new Label("Scanare initiala...");
 
     private TableView<WifiNetwork> table;
     private AreaChart<Number, Number> channelChart;
@@ -82,7 +82,7 @@ public class WifiAnalyzerTab {
         TableColumn<WifiNetwork, String> bssidCol = new TableColumn<>("BSSID (MAC)");
         bssidCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().bssid()));
 
-        TableColumn<WifiNetwork, String> vendorCol = new TableColumn<>("Producător");
+        TableColumn<WifiNetwork, String> vendorCol = new TableColumn<>("Producator");
         vendorCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().vendor()));
 
         TableColumn<WifiNetwork, Integer> signalCol = new TableColumn<>("Semnal (dBm)");
@@ -116,7 +116,7 @@ public class WifiAnalyzerTab {
         TableColumn<WifiNetwork, Integer> channelCol = new TableColumn<>("Canal");
         channelCol.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().channel()));
 
-        TableColumn<WifiNetwork, Integer> freqCol = new TableColumn<>("Frecvență (MHz)");
+        TableColumn<WifiNetwork, Integer> freqCol = new TableColumn<>("Frecventa (MHz)");
         freqCol.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().frequencyMhz()));
 
         TableColumn<WifiNetwork, String> secCol = new TableColumn<>("Securitate");
@@ -173,7 +173,7 @@ public class WifiAnalyzerTab {
                     networksData.setAll(scanned);
                     table.sort();
                     updateChart(scanned);
-                    statusLabel.setText("Rețele detectate: " + scanned.size());
+                    statusLabel.setText("Retele detectate: " + scanned.size());
                 });
             } catch (Exception ex) {
                 Platform.runLater(() -> statusLabel.setText("Eroare scanare: " + ex.getMessage()));
